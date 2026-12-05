@@ -1,0 +1,22 @@
+{
+  "should_trigger": [
+    "standardise this repo so setup, dev and check work the same as my other projects",
+    "this project has package-lock.json, yarn.lock and pnpm-lock.yaml. pick one and clean it up properly",
+    "add a mise.toml that pins node and gives me setup/dev/check tasks",
+    "agents keep sharing one dev database across worktrees and breaking each other, give each worktree its own db",
+    "what should the T3 worktree setup command be so new worktrees are ready instantly?",
+    "set up one shared docker compose with postgres, redis and mailpit for all my projects",
+    "make this python repo with uv and alembic follow a setup/check/test:unit/test:int contract with a justfile",
+    "new contributors can't run this go service locally, make it one command to bootstrap"
+  ],
+  "should_not_trigger": [
+    "add lefthook with gitleaks and a minimal github actions workflow",
+    "my preview deployments use the prod database",
+    "clean up the 200 stale worktrees on my disk",
+    "organise my code folder into products, clients and oss",
+    "migrations should run automatically when vercel deploys production",
+    "why is this react component re-rendering so often",
+    "set up env validation with zod so missing vars fail the build",
+    "write unit tests for the pricing module"
+  ]
+}

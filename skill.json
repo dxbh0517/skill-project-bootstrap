@@ -1,0 +1,31 @@
+{
+  "name": "project-bootstrap",
+  "title": "Project Bootstrap",
+  "tagline": "Pinned versions, one package manager, a task contract, local services, a database per worktree.",
+  "category": "setup",
+  "version": "1.0.0",
+  "harnesses": [
+    "claude-code",
+    "codex",
+    "cursor",
+    "t3-code"
+  ],
+  "requires": [
+    "git",
+    "sh",
+    "bash",
+    "docker (optional)"
+  ],
+  "works_with": [
+    "quality-gates",
+    "workspace-cleanup",
+    "environment-model"
+  ],
+  "triggers": [
+    "standardise this repo",
+    "add mise",
+    "one lockfile",
+    "worktree setup command",
+    "local postgres for every project"
+  ]
+}

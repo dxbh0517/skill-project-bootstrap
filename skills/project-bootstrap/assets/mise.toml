@@ -1,0 +1,31 @@
+# mise.toml: version pins + the task contract. Adjust tools and commands to the stack.
+[tools]
+node = "24"      # the major the host runs
+pnpm = "10"
+# python = "3.13"; uv = "latest"; go = "1.25"; rust = "stable"
+
+[env]
+# Loads local env into tasks AND into every shell that cds here (if mise is activated).
+# Values from this file win over variables passed on the command line inside tasks.
+_.file = ".env.local"
+
+[tasks.setup]
+description = "Fresh clone or worktree: deps, hooks, own local DB, env, migrate, seed"
+run = [
+  "pnpm install",
+  "lefthook install --reset-hooks-path",   # or: pre-commit install / husky
+  "bash scripts/setup-env.sh",
+  "mise exec -- pnpm db:deploy",           # new process, so it sees the .env.local just written
+  "mise exec -- pnpm db:seed",
+]
+
+[tasks.dev]
+run = "pnpm dev"
+
+[tasks.check]
+description = "Same as the pre-push hook"
+run = "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:int"
+
+[tasks.e2e]
+description = "E2E against a local production build"
+run = "pnpm build && BASE_URL=http://localhost:${PORT:-3000} pnpm test:e2e"

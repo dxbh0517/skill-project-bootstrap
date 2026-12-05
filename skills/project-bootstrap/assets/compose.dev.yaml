@@ -1,0 +1,46 @@
+# Shared local development services for every project on this machine.
+# Start: docker compose -f compose.dev.yaml up -d --wait     Stop: docker compose -p devservices down
+# Data survives `down`; `down -v` deletes it. Everything binds to 127.0.0.1.
+# Change host ports (left side) if something else already listens there.
+name: devservices
+
+services:
+  postgres:
+    image: postgres:18-alpine          # match the major version production runs
+    restart: unless-stopped
+    environment: { POSTGRES_USER: dev, POSTGRES_PASSWORD: dev }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pg:/var/lib/postgresql"] # PG 18+ layout; use /var/lib/postgresql/data for <= 17
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U dev -d postgres"], interval: 5s, timeout: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+
+  # REST emulator for Upstash-style clients. Remove if no project uses @upstash/redis.
+  redis-http:
+    image: hiett/serverless-redis-http:latest
+    restart: unless-stopped
+    environment: { SRH_MODE: env, SRH_TOKEN: dev, SRH_CONNECTION_STRING: "redis://redis:6379" }
+    ports: ["127.0.0.1:8079:80"]
+    depends_on: { redis: { condition: service_healthy } }
+
+  mailpit:                              # catches all dev email: SMTP 1025, UI 8025
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+  # S3-compatible storage. Pick an image that pulls without auth today and pin it;
+  # upstream MinIO images have moved before. Remove if unused.
+  s3:
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment: { MINIO_ROOT_USER: dev, MINIO_ROOT_PASSWORD: devdevdev }
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: ["s3:/data"]
+
+volumes: { pg: {}, redis: {}, s3: {} }

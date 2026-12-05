@@ -1,0 +1,39 @@
+# justfile: the task contract for repos without package scripts (Python, Go, Rust, polyglot).
+# Recipe names use '-' because just does not allow ':'.
+set dotenv-load := true          # loads .env; use `set dotenv-filename := ".env.local"` if preferred
+
+setup:
+    uv sync
+    pre-commit install
+    bash scripts/setup-env.sh
+    just db-deploy
+    just db-seed
+
+dev:
+    uv run python -m app
+
+check: lint typecheck test-unit test-int
+
+lint:
+    uv run ruff check .
+
+typecheck:
+    uv run mypy .
+
+test-unit:
+    uv run pytest -m "not integration"
+
+test-int:
+    uv run pytest -m integration
+
+db-migrate name:
+    uv run alembic revision --autogenerate -m "{{name}}"
+
+db-deploy:
+    uv run python scripts/guard_db.py && uv run alembic upgrade head
+
+db-seed:
+    uv run python scripts/guard_db.py && uv run python -m app.seed
+
+db-check:
+    uv run alembic check
